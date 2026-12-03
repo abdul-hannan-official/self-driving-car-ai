@@ -68,34 +68,37 @@
   }
 
   /* ---------------- DECISION ENGINE ---------------- */
+  /* Real-world scale: 1 grid cell = 5 m, 1 tick = 0.5 s, so 1 cell/tick = 36 km/h. */
+  const CELL_M = 5, KMH = 36;
+  const m = (d) => (d * CELL_M) + " m";
   function decide(s) {
     const safe = s.rain ? 3.0 : 2.0;
     const stopDist = s.rain ? 2.5 : 1.5;
     const d = (v) => (v === undefined || v === null ? 99 : v);
 
     if (s.pedestrian_ahead && d(s.pedestrian_dist) <= safe + 1)
-      return ["STOP", "Pedestrian on the crossing " + s.pedestrian_dist.toFixed(1) +
-        " cells ahead — the car must stop and wait."];
+      return ["STOP", "Pedestrian on the crossing " + m(s.pedestrian_dist) +
+        " ahead — the car must stop and wait."];
     if (s.light_ahead === "red" && d(s.light_dist) <= stopDist + 1)
-      return ["STOP", "Red traffic light " + s.light_dist.toFixed(1) +
-        " cells ahead — stopping at the line."];
+      return ["STOP", "Red traffic light " + m(s.light_dist) +
+        " ahead — stopping at the line."];
     if (s.vehicle_ahead) {
       const vd = d(s.vehicle_dist);
       if (vd <= stopDist)
-        return ["STOP", "Vehicle only " + vd.toFixed(1) + " cells ahead — too close, stopping."];
+        return ["STOP", "Vehicle only " + m(vd) + " ahead — too close, stopping."];
       if (vd <= safe + 1)
-        return ["SLOW DOWN", "Vehicle " + vd.toFixed(1) +
-          " cells ahead — easing off to keep a safe following distance."];
+        return ["SLOW DOWN", "Vehicle " + m(vd) +
+          " ahead — easing off to keep a safe following distance."];
     }
     if (s.light_ahead === "yellow" && d(s.light_dist) <= stopDist + 1)
-      return ["SLOW DOWN", "Yellow light " + s.light_dist.toFixed(1) +
-        " cells ahead — slowing down, it may turn red."];
+      return ["SLOW DOWN", "Yellow light " + m(s.light_dist) +
+        " ahead — slowing down, it may turn red."];
     if (s.intersection_ahead && d(s.intersection_dist) <= 2.0)
-      return ["CAUTION", "Intersection " + s.intersection_dist.toFixed(1) +
-        " cells ahead — slowing to half speed and checking cross traffic."];
+      return ["CAUTION", "Intersection " + m(s.intersection_dist) +
+        " ahead — slowing to half speed and checking cross traffic."];
     if ((s.speed || 0) < (s.speed_limit || 1.0) - 0.05)
       return ["ACCELERATE", "Road clear — speeding up towards the " +
-        (s.speed_limit || 1.0) + " cells/tick limit."];
+        ((s.speed_limit || 1.0) * KMH) + " km/h limit."];
     return ["CRUISE", "Road clear — cruising at the speed limit."];
   }
 

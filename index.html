@@ -82,10 +82,15 @@
     </div>
     <div class="sim-layout">
       <div class="sim-canvas-wrap">
-        <canvas id="simCanvas" width="816" height="476"></canvas>
+        <div id="sim3d"></div>
+        <div class="cam-btns">
+          <button class="btn cam-btn active" data-cam="chase">🚗 Chase</button>
+          <button class="btn cam-btn" data-cam="driver">🧑 Driver</button>
+          <button class="btn cam-btn" data-cam="top">🗺️ Top</button>
+        </div>
         <div class="sim-readout">
           <span>⏱ Tick <b id="roTick">0</b></span>
-          <span>💨 Speed <b id="roSpeed">0.00</b></span>
+          <span>💨 Speed <b id="roSpeed">0 km/h</b></span>
           <span>🎯 Action <b id="roAction" class="action-badge">—</b></span>
         </div>
       </div>
@@ -102,7 +107,7 @@
     <div class="lab-grid">
       <div class="lab-controls">
         <label class="lab-row"><input type="checkbox" id="labPed"> 🚶 Pedestrian on the crossing
-          <input type="range" id="labPedDist" min="1" max="6" step="0.5" value="2"> <span id="labPedDistVal">2.0 cells</span></label>
+          <input type="range" id="labPedDist" min="1" max="6" step="0.5" value="2"> <span id="labPedDistVal">10 m</span></label>
         <label class="lab-row">🚦 Traffic light
           <select id="labLight">
             <option value="">None ahead</option>
@@ -110,14 +115,14 @@
             <option value="yellow">Yellow</option>
             <option value="red" selected>Red</option>
           </select>
-          <input type="range" id="labLightDist" min="1" max="6" step="0.5" value="2"> <span id="labLightDistVal">2.0 cells</span></label>
+          <input type="range" id="labLightDist" min="1" max="6" step="0.5" value="2"> <span id="labLightDistVal">10 m</span></label>
         <label class="lab-row"><input type="checkbox" id="labVeh" checked> 🚙 Vehicle ahead
-          <input type="range" id="labVehDist" min="1" max="6" step="0.5" value="2"> <span id="labVehDistVal">2.0 cells</span></label>
+          <input type="range" id="labVehDist" min="1" max="6" step="0.5" value="2"> <span id="labVehDistVal">10 m</span></label>
         <label class="lab-row"><input type="checkbox" id="labInter"> 🛣️ Intersection ahead
-          <input type="range" id="labInterDist" min="1" max="6" step="0.5" value="2"> <span id="labInterDistVal">2.0 cells</span></label>
+          <input type="range" id="labInterDist" min="1" max="6" step="0.5" value="2"> <span id="labInterDistVal">10 m</span></label>
         <label class="lab-row"><input type="checkbox" id="labRain"> 🌧️ Rain</label>
         <label class="lab-row">💨 Current speed
-          <input type="range" id="labSpeed" min="0" max="1" step="0.1" value="0.8"> <span id="labSpeedVal">0.8</span></label>
+          <input type="range" id="labSpeed" min="0" max="1" step="0.1" value="0.8"> <span id="labSpeedVal">29 km/h</span></label>
         <button class="btn primary" id="decideBtn">🤔 What would the car do?</button>
       </div>
       <div class="lab-result">
@@ -131,6 +136,8 @@
     <p>Self-Driving Car AI — Group 10 · BSAI51F25S025 · BSAI51F25S043 · BSAI51F25S013 · BSAI51F25S046</p>
   </footer>
 </main>
+<script src="vendor/three.min.js"></script>
+<script src="sim3d.js"></script>
 <script src="app.js"></script>
 <script>
 (function () {

@@ -118,11 +118,14 @@ select, input[type="number"] {
 input[type="range"] { vertical-align: middle; accent-color: #007aff; }
 .sim-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
 @media (max-width: 860px) { .sim-layout { grid-template-columns: 1fr; } }
-.sim-canvas-wrap canvas {
-  width: 100%; border-radius: 16px; display: block;
-  background: #0a0f1c;
+#sim3d {
+  width: 100%; height: 480px; border-radius: 16px; overflow: hidden;
   box-shadow: 0 4px 20px rgba(31, 38, 135, 0.16);
 }
+#sim3d canvas { display: block; }
+.cam-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.cam-btn { padding: 7px 14px; font-size: .88rem; }
+.cam-btn.active { background: #007aff; border-color: #007aff; color: #fff; }
 .sim-readout {
   display: flex; gap: 18px; margin-top: 10px; font-size: .95rem; flex-wrap: wrap;
 }
@@ -185,6 +188,7 @@ footer { position: relative; z-index: 1; text-align: center; color: #6e6e73; pad
   .sim-controls label { font-size: .88rem; }
   .sim-readout { gap: 12px; font-size: .9rem; }
   .sim-log ol { max-height: 300px; }
+  #sim3d { height: 360px; }
   .lab-row { font-size: .92rem; }
   footer { font-size: .8rem; padding: 10px 8px 6px; }
 }

@@ -174,70 +174,13 @@ $("sampleBtn").addEventListener("click", async () => {
 });
 
 /* ---------- SIMULATOR (sim-core.js, runs in the browser) ---------- */
-const GRID_W = 24, GRID_H = 14, CELL = 34;
-const H_ROADS = [3, 7, 11], V_ROADS = [4, 11, 18];
-const ctx = $("simCanvas").getContext("2d");
+SDC3D.init($("sim3d"));
 let sim = null, frameIdx = 0, timer = null, playing = false;
 
-function isRoad(x, y) { return H_ROADS.includes(y) || V_ROADS.includes(x); }
-
-function drawFrame(f) {
-  ctx.clearRect(0, 0, 816, 476);
-  for (let y = 0; y < GRID_H; y++)
-    for (let x = 0; x < GRID_W; x++)
-      if (!isRoad(x, y)) { ctx.fillStyle = "#16233d"; ctx.fillRect(x * CELL, y * CELL, CELL, CELL); }
-  ctx.fillStyle = "#2a2f3a";
-  H_ROADS.forEach((y) => ctx.fillRect(0, y * CELL, 816, CELL));
-  V_ROADS.forEach((x) => ctx.fillRect(x * CELL, 0, CELL, 476));
-  ctx.strokeStyle = "#6b7280"; ctx.setLineDash([8, 10]); ctx.lineWidth = 1.5;
-  H_ROADS.forEach((y) => { ctx.beginPath(); ctx.moveTo(0, y * CELL + CELL / 2); ctx.lineTo(816, y * CELL + CELL / 2); ctx.stroke(); });
-  V_ROADS.forEach((x) => { ctx.beginPath(); ctx.moveTo(x * CELL + CELL / 2, 0); ctx.lineTo(x * CELL + CELL / 2, 476); ctx.stroke(); });
-  ctx.setLineDash([]);
-  ctx.fillStyle = "rgba(255,255,255,0.55)";
-  [8, 15].forEach((x) => { for (let i = 0; i < 4; i++) ctx.fillRect(x * CELL + 4 + i * 8, 7 * CELL + 3, 4, CELL - 6); });
-  for (let i = 0; i < 4; i++) ctx.fillRect(11 * CELL + 3, 3 * CELL + 4 + i * 8, CELL - 6, 4);
-  if (sim && sim.route) {
-    ctx.strokeStyle = "rgba(34,211,238,0.45)"; ctx.lineWidth = 2; ctx.setLineDash([3, 5]);
-    ctx.beginPath();
-    sim.route.forEach(([x, y], i) => { const px = x * CELL + CELL / 2, py = y * CELL + CELL / 2; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
-    ctx.stroke(); ctx.setLineDash([]);
-  }
-  ctx.font = "bold 11px sans-serif";
-  ctx.fillStyle = "#22d3ee"; ctx.textAlign = "left";
-  ctx.fillText("START", 3, 7 * CELL - 6);
-  ctx.fillStyle = "#34d399"; ctx.textAlign = "right";
-  ctx.fillText("🏁 GOAL", 815, 11 * CELL - 6);
-  ctx.textAlign = "center";
-  Object.entries(f.lights).forEach(([key, state]) => {
-    const [x, y] = key.split(",").map(Number);
-    ctx.fillStyle = "#0f1a30";
-    ctx.fillRect(x * CELL + CELL - 12, y * CELL + 2, 10, 26);
-    ctx.fillStyle = state === "red" ? "#ef4444" : state === "yellow" ? "#facc15" : "#22c55e";
-    ctx.beginPath(); ctx.arc(x * CELL + CELL - 7, y * CELL + 15, 4.5, 0, 7); ctx.fill();
-  });
-  f.pedestrians.forEach((p) => {
-    ctx.fillStyle = "#f472b6"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(p.x * CELL + CELL / 2, p.y * CELL + CELL / 2, 6, 0, 7); ctx.fill(); ctx.stroke();
-  });
-  f.cars.forEach((c) => {
-    ctx.fillStyle = c.waiting ? "#f97316" : "#fbbf24";
-    ctx.fillRect(c.x * CELL + 6, c.y * CELL + 6, CELL - 12, CELL - 12);
-    ctx.strokeStyle = "#78350f"; ctx.strokeRect(c.x * CELL + 6, c.y * CELL + 6, CELL - 12, CELL - 12);
-  });
-  const car = f.car;
-  const cx = car.x * CELL + CELL / 2, cy = car.y * CELL + CELL / 2;
-  ctx.fillStyle = "rgba(34,211,238,0.12)";
-  ctx.beginPath(); ctx.moveTo(cx, cy);
-  const [hx, hy] = car.heading;
-  ctx.lineTo(cx + hx * 150 - hy * 40, cy + hy * 150 - hx * 40);
-  ctx.lineTo(cx + hx * 150 + hy * 40, cy + hy * 150 + hx * 40);
-  ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "#22d3ee"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(cx, cy, 12, 0, 7); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#0b1220"; ctx.font = "bold 11px sans-serif";
-  ctx.fillText("YOU", cx, cy + 4);
+function renderFrame(f) {
+  SDC3D.showFrame(f, sim && sim.route);
   $("roTick").textContent = f.t;
-  $("roSpeed").textContent = f.car.speed.toFixed(2);
+  $("roSpeed").textContent = Math.round(f.car.speed * 36) + " km/h";
   const badge = $("roAction");
   badge.textContent = f.decision.action;
   badge.className = "action-badge " +
@@ -254,8 +197,9 @@ function drawFrame(f) {
 function showFrame(i) {
   if (!sim) return;
   frameIdx = Math.max(0, Math.min(i, sim.frames.length - 1));
-  drawFrame(sim.frames[frameIdx]);
+  renderFrame(sim.frames[frameIdx]);
 }
+
 function stopTimer() { if (timer) { clearInterval(timer); timer = null; } playing = false; $("playBtn").textContent = "▶ Play"; }
 function startTimer() {
   stopTimer();
@@ -276,8 +220,9 @@ $("runSimBtn").addEventListener("click", () => {
     `<span class="t">t=${x.t}</span> <b>${x.action}</b> — ${x.reason}</li>`).join("");
   const s = sim.summary;
   $("simSummary").hidden = false;
+  const distM = sim.route ? (sim.route.length - 1) * 5 : 0;
   $("simSummary").innerHTML =
-    `<b>Trip ${s.arrived ? "complete ✅" : "incomplete"}</b> — ${s.ticks} ticks · ` +
+    `<b>Trip ${s.arrived ? "complete ✅" : "incomplete"}</b> — ${s.ticks} ticks · ${distM} m trip · ` +
     `${s.stops} full stops · ${s.slow_downs} slow-downs/cautions · ${s.decisions_count} decision changes. ` +
     `Change the seed for a different traffic scenario.`;
   $("simStatus").textContent = "";
@@ -287,18 +232,18 @@ $("runSimBtn").addEventListener("click", () => {
 });
 $("playBtn").addEventListener("click", () => { playing ? stopTimer() : startTimer(); });
 $("speedSel").addEventListener("change", () => { if (playing) startTimer(); });
-drawFrame({ t: 0, car: { x: 0, y: 7, heading: [1, 0], speed: 0 },
+renderFrame({ t: 0, car: { x: 0, y: 7, heading: [1, 0], speed: 0 },
   cars: [], pedestrians: [], lights: {}, decision: { action: "—" } });
 
 /* ---------- DECISION LAB (same engine as the simulator) ---------- */
 function bindRange(id, valId, fmt) {
   $(id).addEventListener("input", (e) => { $(valId).textContent = fmt(parseFloat(e.target.value)); });
 }
-bindRange("labPedDist", "labPedDistVal", (v) => v.toFixed(1) + " cells");
-bindRange("labLightDist", "labLightDistVal", (v) => v.toFixed(1) + " cells");
-bindRange("labVehDist", "labVehDistVal", (v) => v.toFixed(1) + " cells");
-bindRange("labInterDist", "labInterDistVal", (v) => v.toFixed(1) + " cells");
-bindRange("labSpeed", "labSpeedVal", (v) => v.toFixed(1));
+bindRange("labPedDist", "labPedDistVal", (v) => (v * 5) + " m");
+bindRange("labLightDist", "labLightDistVal", (v) => (v * 5) + " m");
+bindRange("labVehDist", "labVehDistVal", (v) => (v * 5) + " m");
+bindRange("labInterDist", "labInterDistVal", (v) => (v * 5) + " m");
+bindRange("labSpeed", "labSpeedVal", (v) => Math.round(v * 36) + " km/h");
 
 $("decideBtn").addEventListener("click", () => {
   const [action, reason] = SDC.decide({
