@@ -4,6 +4,13 @@
  */
 const $ = (id) => document.getElementById(id);
 
+/* iOS verdict colour: red = stop, orange = slow/caution, green = go */
+function verdictColor(v) {
+  if (v.indexOf("STOP") === 0) return "#FF3B30";
+  if (v === "ROAD CLEAR" || v === "CRUISE" || v === "ACCELERATE" || v === "ARRIVED") return "#34C759";
+  return "#FF9500";
+}
+
 $("liveBadge").textContent =
   "● LIVE · YOLOv8n in your browser (ONNX) · No server needed";
 
@@ -133,6 +140,7 @@ async function runDetection(img, name) {
     const parts = Object.entries(counts).sort((a, b) => b[1] - a[1])
       .map(([k, n]) => n + " " + k + (n > 1 ? "s" : ""));
     $("verdict").textContent = verdict;
+    $("verdict").style.color = verdictColor(verdict);
     $("verdictWhy").textContent = why;
     $("detectSummary").textContent = "Detected " + (parts.join(", ") || "nothing") +
       " (" + dets.length + " objects in total).";
@@ -301,5 +309,6 @@ $("decideBtn").addEventListener("click", () => {
     rain: $("labRain").checked, speed: +$("labSpeed").value, speed_limit: 1.0,
   });
   $("labAction").textContent = action;
+  $("labAction").style.color = verdictColor(action);
   $("labReason").textContent = reason;
 });
