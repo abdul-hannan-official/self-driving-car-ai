@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Self-Driving Car AI — How AI Makes Driving Decisions | Group 10</title>
+<title>Self-Driving Car AI — Group 10</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
 <link rel="stylesheet" href="styles.css">
 <script src="vendor/ort.min.js"></script>
@@ -15,69 +15,26 @@
     <div class="logo">🚗</div>
     <div>
       <h1>Self-Driving Car AI</h1>
-      <p>How Artificial Intelligence Makes Driving Decisions</p>
+      <p>Group 10</p>
     </div>
   </div>
-  <div class="top-right">
-    <span id="liveBadge" class="badge">Loading…</span>
-    <span class="badge group">Group 10</span>
-  </div>
-  <nav>
-    <a href="#detect">Object Detection</a>
-    <a href="#simulator">Driving Simulator</a>
-    <a href="#lab">Decision Lab</a>
-    <a href="#learn">How It Works</a>
-  </nav>
+  <span id="liveBadge" class="badge">Loading…</span>
 </header>
 
+<nav class="tabs">
+  <button class="tab active" data-tab="detect">👁️ Detect</button>
+  <button class="tab" data-tab="sim">🚗 Drive</button>
+  <button class="tab" data-tab="lab">🧠 Decide</button>
+</nav>
+
 <main>
-  <!-- ============ HERO ============ -->
-  <section class="hero">
-    <h2>A car that <span class="accent">sees</span>, <span class="accent">thinks</span> and <span class="accent">decides</span> — by itself.</h2>
-    <p class="lead">This project shows the three AI jobs inside a self-driving car: it detects objects on the road,
-      plans a route through the city, and makes a driving decision every fraction of a second — and it can explain every decision it makes.</p>
-    <p class="lead" style="font-size:.92rem">🌐 <b>Live demo:</b> everything on this page runs 100% in your browser — the real YOLOv8n model
-      (ONNX + WebAssembly) and the driving simulator. Your photos never leave your device. The full Python backend
-      (Flask + YOLO) is in the project download.</p>
-
-    <div class="pipeline">
-      <div class="pipe-step"><b>1 · Perception</b><span>Cameras + YOLO detect cars, people, lights</span></div>
-      <div class="pipe-arrow">→</div>
-      <div class="pipe-step"><b>2 · Prediction</b><span>Where will each object be next?</span></div>
-      <div class="pipe-arrow">→</div>
-      <div class="pipe-step"><b>3 · Planning</b><span>A* finds the best route to the destination</span></div>
-      <div class="pipe-arrow">→</div>
-      <div class="pipe-step"><b>4 · Control</b><span>Steer, brake, accelerate — safely</span></div>
-    </div>
-
-    <div class="cards">
-      <div class="card">
-        <h3>👁️ Object Detection</h3>
-        <p>Real YOLOv8 neural network, running in your browser. Upload any road photo and the car finds cars, buses, pedestrians, traffic lights and stop signs — with confidence scores.</p>
-        <a href="#detect" class="btn">Try detection ↓</a>
-      </div>
-      <div class="card">
-        <h3>🗺️ Navigation</h3>
-        <p>A* pathfinding plans the shortest legal route on a city map, the same idea real cars use with HD maps and GPS localisation.</p>
-        <a href="#simulator" class="btn">Run the drive ↓</a>
-      </div>
-      <div class="card">
-        <h3>🧠 Decision-Making</h3>
-        <p>A transparent rule engine decides STOP, SLOW DOWN, CAUTION or CRUISE — and tells you <i>why</i>, in plain words. Safety always wins.</p>
-        <a href="#lab" class="btn">Test a decision ↓</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ OBJECT DETECTION ============ -->
-  <section id="detect" class="panel">
-    <h2>👁️ Object Detection — what the car sees</h2>
-    <p class="hint">Upload a photo of a road / street, or use the sample image. The YOLOv8n model (~13 MB) loads once in your browser, then detection runs on your device.</p>
+  <!-- ============ DETECT ============ -->
+  <section id="tab-detect" class="tab-panel">
     <div class="detect-controls">
       <label class="btn file-btn">📁 Choose a photo
         <input type="file" id="imageInput" accept="image/*" hidden>
       </label>
-      <button class="btn" id="sampleBtn">🖼️ Use sample street photo</button>
+      <button class="btn" id="sampleBtn">🖼️ Sample photo</button>
       <span id="detectStatus" class="status"></span>
     </div>
     <div class="detect-results" id="detectResults" hidden>
@@ -86,24 +43,20 @@
       </div>
       <div class="detect-side">
         <div class="verdict-card">
-          <div class="verdict-label">The car would:</div>
           <div id="verdict" class="verdict">—</div>
           <p id="verdictWhy">—</p>
           <p id="detectSummary" class="muted">—</p>
         </div>
         <table class="det-table">
-          <thead><tr><th>Object</th><th>Confidence</th><th>In car's path?</th></tr></thead>
+          <thead><tr><th>Object</th><th>Confidence</th><th>In path?</th></tr></thead>
           <tbody id="detTableBody"></tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <!-- ============ SIMULATOR ============ -->
-  <section id="simulator" class="panel">
-    <h2>🚗 Driving Simulator — watch the car drive itself</h2>
-    <p class="hint">The car plans a route with A*, then drives it while the decision engine reacts to traffic lights,
-      other cars and pedestrians. Every decision appears in the log with its reason.</p>
+  <!-- ============ DRIVE ============ -->
+  <section id="tab-sim" class="tab-panel" hidden>
     <div class="sim-controls">
       <label>Traffic
         <select id="trafficSel">
@@ -112,10 +65,10 @@
           <option value="high">High</option>
         </select>
       </label>
-      <label>Scenario (seed)
+      <label>Scenario
         <input type="number" id="seedInput" value="7" min="1" max="999" style="width:70px">
       </label>
-      <button class="btn primary" id="runSimBtn">▶ Run simulation</button>
+      <button class="btn primary" id="runSimBtn">▶ Run</button>
       <button class="btn" id="playBtn" disabled>⏸ Pause</button>
       <label>Speed
         <select id="speedSel">
@@ -136,17 +89,15 @@
         </div>
       </div>
       <div class="sim-log">
-        <h3>Decision log — why the car did what it did</h3>
+        <h3>Decisions</h3>
         <ol id="decisionLog"><li class="muted">Run the simulation to see the car's decisions here.</li></ol>
         <div id="simSummary" class="summary-box" hidden></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ DECISION LAB ============ -->
-  <section id="lab" class="panel">
-    <h2>🧪 Decision Lab — you be the traffic, the car decides</h2>
-    <p class="hint">Change the situation and ask the car what it would do. This calls the exact same decision engine the simulator uses.</p>
+  <!-- ============ DECIDE ============ -->
+  <section id="tab-lab" class="tab-panel" hidden>
     <div class="lab-grid">
       <div class="lab-controls">
         <label class="lab-row"><input type="checkbox" id="labPed"> 🚶 Pedestrian on the crossing
@@ -163,70 +114,45 @@
           <input type="range" id="labVehDist" min="1" max="6" step="0.5" value="2"> <span id="labVehDistVal">2.0 cells</span></label>
         <label class="lab-row"><input type="checkbox" id="labInter"> 🛣️ Intersection ahead
           <input type="range" id="labInterDist" min="1" max="6" step="0.5" value="2"> <span id="labInterDistVal">2.0 cells</span></label>
-        <label class="lab-row"><input type="checkbox" id="labRain"> 🌧️ Rain (longer safe distance)</label>
+        <label class="lab-row"><input type="checkbox" id="labRain"> 🌧️ Rain</label>
         <label class="lab-row">💨 Current speed
           <input type="range" id="labSpeed" min="0" max="1" step="0.1" value="0.8"> <span id="labSpeedVal">0.8</span></label>
         <button class="btn primary" id="decideBtn">🤔 What would the car do?</button>
       </div>
       <div class="lab-result">
-        <div class="verdict-label">The car decides:</div>
         <div id="labAction" class="verdict">—</div>
         <p id="labReason">Set up a situation and press the button.</p>
-        <div class="rule-box">
-          <b>Safety priority (highest first):</b>
-          <ol>
-            <li>Pedestrian on the crossing</li>
-            <li>Red traffic light</li>
-            <li>Vehicle too close ahead</li>
-            <li>Yellow light</li>
-            <li>Intersection ahead</li>
-            <li>Open road → speed up / cruise</li>
-          </ol>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ LEARN ============ -->
-  <section id="learn" class="panel">
-    <h2>📚 How it works — the three AI jobs, explained simply</h2>
-    <div class="learn-grid">
-      <div class="learn-card">
-        <h3>1 · Object Detection (YOLO)</h3>
-        <p><b>Problem:</b> the car must know <i>what</i> is around it, from camera pictures alone.</p>
-        <p><b>How YOLO works:</b> the neural network looks at the whole image once and divides it into a grid.
-          Each grid cell predicts boxes around objects plus a confidence score ("I am 87% sure this is a bus").
-          Boxes that overlap are merged (non-maximum suppression) and the best one wins.</p>
-        <p><b>In this project:</b> YOLOv8n, trained on the COCO dataset (80 classes). On this page it runs
-          in your browser via ONNX + WebAssembly; in the Python project it runs with PyTorch.</p>
-      </div>
-      <div class="learn-card">
-        <h3>2 · Navigation (A* pathfinding)</h3>
-        <p><b>Problem:</b> given a start and a destination, find the best legal route through the city.</p>
-        <p><b>How A* works:</b> it explores the road map like a maze solver, but smart: at each step it picks the
-          cell that minimises <i>distance travelled so far + straight-line distance left</i>. That heuristic is what
-          makes A* much faster than blind search.</p>
-        <p><b>In real cars:</b> the same idea runs on HD maps (lane-level detail) with GPS + sensors telling the car
-          exactly where it is on the map (localisation).</p>
-      </div>
-      <div class="learn-card">
-        <h3>3 · Decision-Making (sense → decide → act)</h3>
-        <p><b>Problem:</b> every moment the car must choose: stop, slow down, or go — and be right every time.</p>
-        <p><b>How it works here:</b> a transparent rule engine checks the sensors in safety order —
-          pedestrian first, then red light, then the car ahead, then yellow light, then intersections.
-          The first rule that matches decides the action, and the car can explain it in plain words.</p>
-        <p><b>In real cars:</b> the same loop runs with learned models too (predicting what pedestrians and other
-          drivers will do next), but the safety rules — never hit a person, never run a red light — always win.</p>
       </div>
     </div>
   </section>
 
   <footer>
-    <p><b>Self-Driving Cars: How Artificial Intelligence Makes Driving Decisions</b> — Group 10</p>
-    <p class="muted">Members: BSAI51F25S025 · BSAI51F25S043 · BSAI51F25S013 · BSAI51F25S046</p>
-    <p class="muted">Live demo: YOLOv8n (ONNX) + A* + explainable decision engine, all in the browser · Full project: Python + Flask backend (see the project download)</p>
+    <p>Self-Driving Car AI — Group 10 · BSAI51F25S025 · BSAI51F25S043 · BSAI51F25S013 · BSAI51F25S046</p>
   </footer>
 </main>
 <script src="app.js"></script>
+<script>
+(function () {
+  var tabs = document.querySelectorAll(".tab");
+  var panels = {
+    detect: document.getElementById("tab-detect"),
+    sim: document.getElementById("tab-sim"),
+    lab: document.getElementById("tab-lab")
+  };
+  var autoRun = { detect: false, sim: false, lab: false };
+  function show(name) {
+    tabs.forEach(function (t) { t.classList.toggle("active", t.dataset.tab === name); });
+    Object.keys(panels).forEach(function (k) { panels[k].hidden = k !== name; });
+    if (!autoRun[name]) {
+      autoRun[name] = true;
+      if (name === "detect") document.getElementById("sampleBtn").click();
+      if (name === "sim") document.getElementById("runSimBtn").click();
+      if (name === "lab") document.getElementById("decideBtn").click();
+    }
+  }
+  tabs.forEach(function (t) { t.addEventListener("click", function () { show(t.dataset.tab); }); });
+  show("detect");
+})();
+</script>
 </body>
 </html>
