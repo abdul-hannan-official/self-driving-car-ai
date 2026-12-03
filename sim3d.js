@@ -270,7 +270,15 @@
       look = { x: cp.x, y: 0, z: cp.z };
       egoCar.visible = true;
     } else {
-      des = { x: cp.x - fwd.x * 12, y: 7.5, z: cp.z - fwd.z * 12 };
+      // Portrait phones have a narrow horizontal field of view: pull the
+      // chase camera further back and higher so the car and the road ahead
+      // stay clearly visible. Desktop keeps the closer framing.
+      // Threshold 1.2 (not 1.0): on phones the 3D box is nearly square, so
+      // a strict width<height test would miss wider handsets.
+      const portrait = container.clientWidth / Math.max(1, container.clientHeight) < 1.2;
+      const back = portrait ? 18 : 12;
+      const height = portrait ? 9 : 7.5;
+      des = { x: cp.x - fwd.x * back, y: height, z: cp.z - fwd.z * back };
       look = { x: cp.x + fwd.x * 7, y: 0.8, z: cp.z + fwd.z * 7 };
       egoCar.visible = true;
     }
@@ -295,11 +303,16 @@
     init(el) {
       if (inited) return true;
       container = el;
+      // Mute the library's own console error while probing for WebGL,
+      // so a browser without it falls back to 2D silently.
+      const _err = console.error;
       try {
+        console.error = () => {};
         renderer = new THREE.WebGLRenderer({ antialias: true });
       } catch (e) {
-        container.innerHTML = "<p style='padding:20px'>3D view needs WebGL — this browser does not support it.</p>";
         return false;
+      } finally {
+        console.error = _err;
       }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.shadowMap.enabled = true;
@@ -322,7 +335,11 @@
       buildCity();
       clock = new THREE.Clock();
       const resize = () => {
-        const w = container.clientWidth || 800, h = container.clientHeight || 480;
+        // Small fallback (not 800): at init the Drive tab is hidden so the
+        // container measures 0 — an 800px canvas would force the whole
+        // mobile page wider than the phone. The observer corrects the size
+        // as soon as the tab opens.
+        const w = container.clientWidth || 320, h = container.clientHeight || 480;
         renderer.setSize(w, h);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();

@@ -122,7 +122,12 @@ input[type="range"] { vertical-align: middle; accent-color: #007aff; }
   width: 100%; height: 480px; border-radius: 16px; overflow: hidden;
   box-shadow: 0 4px 20px rgba(31, 38, 135, 0.16);
 }
-#sim3d canvas { display: block; }
+#sim3d canvas { display: block; max-width: 100%; }
+.sim-canvas-wrap canvas {
+  width: 100%; border-radius: 16px; display: block;
+  background: #0a0f1c;
+  box-shadow: 0 4px 20px rgba(31, 38, 135, 0.16);
+}
 .cam-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .cam-btn { padding: 7px 14px; font-size: .88rem; }
 .cam-btn.active { background: #007aff; border-color: #007aff; color: #fff; }
